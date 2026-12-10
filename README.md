@@ -277,7 +277,7 @@ Two different version identifiers are used in this work:
 
 The paper-specific release extends the baseline source with GPU implementations for QES-Turb wall-below mixing-length computation and QES-Plume particle transport, concentration sampling, and deposition accumulation. General GPU programming constructs are established techniques; the contribution is their QES-specific implementation and evaluation. Existing GPU functions in other QES versions are not claimed as original developments in this release.
 
-Changes made during manuscript revision should be archived as a new version-specific release; see Section 12.
+- **QES-GPU-GMD-release v1.0.1 (revised software release):** This version includes the updated code and post-processing scripts accompanying the revised manuscript. Its version-specific archive is identified by https://doi.org/10.5281/zenodo.25036392.
 
 ## 9. Typical model outputs
 
@@ -429,9 +429,10 @@ Original copyright and license notices retained in individual QES source files r
 **Public software archive and development repository:**
 
 - Original frozen release (v1.0.0): https://doi.org/10.5281/zenodo.22043607
+- Revised frozen release (v1.0.1): https://doi.org/10.5281/zenodo.25036392
 - Development repository: https://github.com/Th4M0narch/QES-GPU-GMD-release
 
-The revised repository is intended to include the GPU-enabled source code, openly distributable test cases, functional verification utilities, MATLAB plume visualization scripts, and the concentration statistical analysis scripts described in Section 9.2. The original frozen v1.0.0 archive predates the newly added statistical analysis scripts. The revised code and scripts should be deposited in a new version-specific Zenodo record; the manuscript must cite the DOI of the exact archived version used for the revised submission.
+The revised repository includes the GPU-enabled source code, openly distributable test cases, functional verification utilities, MATLAB plume visualization scripts, and the concentration statistical analysis scripts described in Section 9.2. The original frozen v1.0.0 archive predates the newly added statistical analysis scripts. The revised software release is identified by the version-specific Zenodo DOI https://doi.org/10.5281/zenodo.25036392.
 
 **Restricted site-specific inputs and reference data:**
 
@@ -453,7 +454,9 @@ If this software release is used, please cite both the accompanying manuscript a
 
 Li, X., Liu, Q., Wang, Z., and Fang, S.: QES-GPU-GMD-release v1.0.0, Zenodo [code], https://doi.org/10.5281/zenodo.22043607, 2026.
 
-For the revised software release, update this citation and the manuscript's Code and data availability section using the new version-specific Zenodo DOI after deposition.
+**Revised software release:**
+
+Li, X., Liu, Q., Wang, Z., and Fang, S.: QES-GPU-GMD-release v1.0.1, Zenodo [code], https://doi.org/10.5281/zenodo.25036392, 2026.
 
 ## 14. Contact
 
