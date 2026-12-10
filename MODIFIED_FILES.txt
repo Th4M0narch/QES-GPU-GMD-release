@@ -1,7 +1,7 @@
 GPU modifications developed for the GMD manuscript
 
 Base software:
-QES v2.0.2
+QES v2.1.0
 
 QES-Turb modifications:
 src/winds/CMakeLists.txt

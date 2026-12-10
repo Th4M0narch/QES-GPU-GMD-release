@@ -1,8 +1,8 @@
-# GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2
+# GPU-Accelerated QES-Turb and QES-Plume in QES v2.1.0
 
 This repository contains the GPU-enabled QES source code, openly distributable model test cases, and post-processing utilities associated with the manuscript:
 
-**GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2 for Rapid High-Resolution Atmospheric Dispersion Modeling in Complex Nuclear Power Plant Environments**
+**GPU-Accelerated QES-Turb and QES-Plume in QES v2.1.0 for Rapid High-Resolution Atmospheric Dispersion Modeling in Complex Nuclear Power Plant Environments**
 
 The repository accompanies the submission to *Geoscientific Model Development (GMD)*. See Sections 8.1 and 12 for the distinction between the development repository and the frozen software archive.
 
@@ -16,7 +16,7 @@ The computational chain considered in this study consists of:
 - **QES-Turb**: calculation of turbulence quantities required by the dispersion model;
 - **QES-Plume**: Lagrangian stochastic particle transport, concentration sampling, and deposition calculations.
 
-This release is based on **QES v2.0.2** and contains the GPU developments described in the accompanying manuscript. The principal developments are:
+This release is based on **QES v2.1.0** and contains the GPU developments described in the accompanying manuscript. The principal developments are:
 
 1. GPU acceleration of the QES-Turb wall-below local mixing-length calculation using a target-cell parallel strategy;
 2. GPU acceleration of QES-Plume particle calculations, including particle advection, concentration statistics, and deposition accumulation;
@@ -55,7 +55,7 @@ Only the main directories and manuscript-related MATLAB files are shown; other e
 
 ### Main contents
 
-- `code/` — QES v2.0.2 source code used in this study.
+- `code/` — QES v2.1.0 source code used in this study.
 - `code/src/winds/` — QES-Winds and QES-Turb source files, including the GPU implementation of the wall-below local mixing-length calculation.
 - `code/src/plume/` — QES-Plume source files, including the GPU particle calculations.
 - `code/testCases/` — openly distributable QES model test cases.
@@ -270,7 +270,9 @@ These timings are hardware dependent and are reported here only as manuscript be
 
 Two different version identifiers are used in this work:
 
-- **QES 2.0.2 (baseline-source identifier):** The source snapshot used as the starting point contains `PROJECT(QES VERSION 2.0.2)` in `code/CMakeLists.txt`, and the compiled applications report `v2.0.2`. This identifies the source snapshot but does not establish that `v2.0.2` is a tagged release of the upstream public QES repository. The exact upstream commit should be documented if recovered.
+- **QES v2.1.0 (upstream release):** The GPU implementation developed in this study is based on the official QES v2.1.0 release (https://github.com/UtahEFD/QES-Public/releases/tag/v2.1.0), corresponding to upstream commit `f4727bc`.
+
+- **QES v2.0.2 (internal version identifier):** The official QES v2.1.0 release retains `PROJECT(QES VERSION 2.0.2)` in its original `CMakeLists.txt`. Consequently, the compiled applications report `v2.0.2`. This internal version identifier has been retained without modification.
 - **QES-GPU-GMD-release v1.0.0 (authors' software-release identifier):** This identifies the first archival release of the paper-specific GPU implementation, rather than an upstream QES release. The original archive is available at https://doi.org/10.5281/zenodo.22043607.
 
 The paper-specific release extends the baseline source with GPU implementations for QES-Turb wall-below mixing-length computation and QES-Plume particle transport, concentration sampling, and deposition accumulation. General GPU programming constructs are established techniques; the contribution is their QES-specific implementation and evaluation. Existing GPU functions in other QES versions are not claimed as original developments in this release.
@@ -443,7 +445,7 @@ If this software release is used, please cite both the accompanying manuscript a
 
 ### Manuscript
 
-**GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2 for Rapid High-Resolution Atmospheric Dispersion Modeling in Complex Nuclear Power Plant Environments.**
+**GPU-Accelerated QES-Turb and QES-Plume in QES v2.1.0 for Rapid High-Resolution Atmospheric Dispersion Modeling in Complex Nuclear Power Plant Environments.**
 
 *Geoscientific Model Development*, submitted.
 
