@@ -1,10 +1,10 @@
 # GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2
 
-This repository contains the GPU-enabled QES source code and openly distributable model test cases associated with the manuscript:
+This repository contains the GPU-enabled QES source code, openly distributable model test cases, and post-processing utilities associated with the manuscript:
 
 **GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2 for Rapid High-Resolution Atmospheric Dispersion Modeling in Complex Nuclear Power Plant Environments**
 
-The repository is prepared as the frozen model-code release accompanying submission to *Geoscientific Model Development (GMD)*.
+The repository accompanies the submission to *Geoscientific Model Development (GMD)*. See Sections 8.1 and 12 for the distinction between the development repository and the frozen software archive.
 
 ## 1. Overview
 
@@ -22,7 +22,7 @@ This release is based on **QES v2.0.2** and contains the GPU developments descri
 2. GPU acceleration of QES-Plume particle calculations, including particle advection, concentration statistics, and deposition accumulation;
 3. GPU-oriented particle-data organization and reduced CPU-GPU data-transfer and synchronization overhead.
 
-The original physical formulations of QES are retained. The public archive provides the GPU-enabled source implementation together with openly distributable QES test cases that can be used to compile and execute representative model workflows.
+The original physical formulations of QES are retained. The public repository provides the GPU-enabled source implementation together with openly distributable QES test cases that can be used to compile and execute representative model workflows.
 
 ## 2. Repository structure
 
@@ -40,8 +40,18 @@ QES-GPU-GMD-release/
     ├── qesPlume/
     ├── src/
     └── testCases/
-    └── EPA_7x11array/
+        └── EPA_7x11array/
+            └── MATLAB/
+                ├── example_plot_qes_plume_public.m
+                ├── plot_qes_plume_public.m
+                ├── run_plume_statistics.m
+                ├── Statistical_Analysis_add_metrics.m
+                ├── tq_conc.m
+                ├── getBoundariesAndIndex.m
+                └── readNetCDF.m
 ```
+
+Only the main directories and manuscript-related MATLAB files are shown; other existing test cases and auxiliary scripts are retained.
 
 ### Main contents
 
@@ -50,6 +60,7 @@ QES-GPU-GMD-release/
 - `code/src/plume/` — QES-Plume source files, including the GPU particle calculations.
 - `code/testCases/` — openly distributable QES model test cases.
 - `code/testCases/EPA_7x11array/` — representative public building-array case used to check execution of both the QES-Turb wall-below GPU path and the QES-Plume GPU particle path.
+- `code/testCases/EPA_7x11array/MATLAB/` — MATLAB post-processing utilities for plume concentration visualization, concentration extraction at measurement locations, and statistical evaluation using FAC2, FAC5, FAC10, MG, and VG.
 - `BUILD_ENVIRONMENT.txt` — reference software and hardware environment used for the archived build.
 - `MODIFIED_FILES.txt` — summary of source files modified for the GPU developments in this study.
 - `LICENSE` — software license for this archived release.
@@ -105,6 +116,8 @@ QES v2.0.2
 
 OptiX is not required for the GPU developments evaluated in this study. CMake may report that OptiX is unavailable; this does not prevent the CUDA-enabled QES-Turb and QES-Plume implementations in this release from being built.
 
+MATLAB R2019a or later is required for the statistical analysis driver (`readmatrix` is used). MATLAB with NetCDF support is required for the NetCDF-based visualization and preprocessing utilities. MATLAB is not required to compile or execute the QES model itself.
+
 ## 5. Clean build
 
 The source should be compiled using an **out-of-source build**.
@@ -133,7 +146,7 @@ build/qesWinds/qesWinds
 build/qesPlume/qesPlume
 ```
 
-The archived source was successfully configured and compiled from a clean build directory with CUDA support enabled.
+The original archived source was successfully configured and compiled from a clean build directory with CUDA support enabled.
 
 ### Important
 
@@ -190,7 +203,7 @@ GPU work cells with wall below: DONE on GPU
 
 A short Plume configuration can be used to verify the GPU particle path without running the full EPA simulation.
 
-Run:
+Run from the same input directory:
 
 ```bash
 ../../../../build/qesPlume/qesPlume \
@@ -233,7 +246,7 @@ QES-Plume is a stochastic Lagrangian particle model.
 
 The CPU and GPU implementations use different random-number generation strategies. Consequently, CPU and GPU particle trajectories represent different stochastic realizations and are not expected to match particle by particle.
 
-CPU-GPU consistency should therefore be evaluated statistically using concentration fields and statistical metrics, as described in the accompanying manuscript.
+CPU-GPU consistency should therefore be evaluated statistically using concentration fields and statistical metrics, as described in the accompanying manuscript. The concentration evaluation procedure compares predicted concentrations with corresponding observed concentrations; see Section 9.2.
 
 ## 8. Manuscript benchmark configuration and reported performance
 
@@ -253,6 +266,17 @@ The principal performance results reported in the manuscript include:
 
 These timings are hardware dependent and are reported here only as manuscript benchmark results. The public EPA functional test is not intended to reproduce these exact values.
 
+### 8.1 Software-version provenance
+
+Two different version identifiers are used in this work:
+
+- **QES 2.0.2 (baseline-source identifier):** The source snapshot used as the starting point contains `PROJECT(QES VERSION 2.0.2)` in `code/CMakeLists.txt`, and the compiled applications report `v2.0.2`. This identifies the source snapshot but does not establish that `v2.0.2` is a tagged release of the upstream public QES repository. The exact upstream commit should be documented if recovered.
+- **QES-GPU-GMD-release v1.0.0 (authors' software-release identifier):** This identifies the first archival release of the paper-specific GPU implementation, rather than an upstream QES release. The original archive is available at https://doi.org/10.5281/zenodo.22043607.
+
+The paper-specific release extends the baseline source with GPU implementations for QES-Turb wall-below mixing-length computation and QES-Plume particle transport, concentration sampling, and deposition accumulation. General GPU programming constructs are established techniques; the contribution is their QES-specific implementation and evaluation. Existing GPU functions in other QES versions are not claimed as original developments in this release.
+
+Changes made during manuscript revision should be archived as a new version-specific release; see Section 12.
+
 ## 9. Typical model outputs
 
 Depending on the selected workflow and configuration, QES generates NetCDF files such as:
@@ -266,6 +290,112 @@ plumeOut.nc
 
 The exact filename prefix is controlled by the execution command.
 
+### 9.1 Plume concentration visualization
+
+The public MATLAB visualization utilities are located in:
+
+```text
+code/testCases/EPA_7x11array/MATLAB/
+```
+
+- `example_plot_qes_plume_public.m` — example script for plume visualization.
+- `plot_qes_plume_public.m` — extraction and visualization of a horizontal plume concentration layer.
+- `readNetCDF.m` — NetCDF data-reading utility.
+
+After generating the QES-Winds and QES-Plume NetCDF outputs, open MATLAB, set the current folder to the MATLAB directory shown above, and specify the input file paths and vertical layer in `example_plot_qes_plume_public.m` before running it.
+
+Alternatively, for the EPA outputs in Sections 6.1–6.2, call:
+
+```matlab
+windsFile = '../QES-data/EPA_GPU_windsOut.nc';
+plumeFile = '../QES-data/EPA_GPU_smoke_plumeOut.nc';
+plotLayer = 1;
+drawTerrain = true;
+plot_qes_plume_public(windsFile, plumeFile, plotLayer, drawTerrain);
+```
+
+Select an available layer containing positive concentrations and adjust the filenames if the output prefix differs. The function extracts the final available output time (or uses the supplied three-dimensional field), excludes non-positive and non-finite concentrations for plotting, and displays the natural logarithm of the concentration with the original color palette and automatic color limits.
+
+The public plotting utility does not include site-specific building outlines, measurement locations, or confidential coordinates. It plots the raw model concentration by default; source normalization and the fixed color limits used for manuscript figures require separate preprocessing or plotting adjustments. It therefore provides a reusable visualization method rather than an exact reproduction of the site-specific figures.
+
+### 9.2 Statistical analysis of plume concentrations
+
+The concentration evaluation utilities are located in the same MATLAB directory:
+
+| File | Description |
+|---|---|
+| `run_plume_statistics.m` | Main function for concentration matching and statistical evaluation. |
+| `Statistical_Analysis_add_metrics.m` | Calculation of FAC2, FAC5, FAC10, MG, VG, and additional statistical outputs. |
+| `tq_conc.m` | Extraction of simulated concentrations at measurement locations using neighboring grid cells. |
+| `getBoundariesAndIndex.m` | Conversion of measurement coordinates into grid indices. |
+| `readNetCDF.m` | Reading of QES NetCDF output files for preprocessing. |
+
+#### Input data
+
+The statistics driver requires:
+
+- A preprocessed, real, two-dimensional simulated concentration matrix stored in a MAT file, with rows corresponding to y and columns corresponding to x.
+- A numeric observation text or CSV file with exactly three columns, `[x, y, observed concentration]`.
+- The grid spacing `[dx, dy]` (or `[dx, dy, dz]`, with only the first two components used) and a nonnegative prediction filtering threshold.
+
+Predicted and observed concentrations must have consistent units. Measurement coordinates must be in the local computational grid frame with the zero offset used by `tq_conc.m`. Provide observations within the grid's valid extent; the original matching procedure clamps indices to the available grid boundaries.
+
+The input data files are user-supplied and are not included with the manuscript-specific analysis utilities.
+
+#### Concentration preprocessing
+
+The statistics driver reads an existing MAT concentration field. It does not normalize the NetCDF concentration or select the vertical layer automatically. For a constant-rate release with source-normalized concentrations, the following example illustrates how to prepare a field using the original preprocessing operations:
+
+```matlab
+% Example parameters only; replace with values for the intended simulation.
+plumeFile = '../QES-data/EPA_GPU_smoke_plumeOut.nc';
+M = 1;              % Total released mass, in the model mass unit
+tRelease = 1;       % Release duration (s)
+plotLayer = 1;      % Select an available vertical concentration layer
+
+[data, ~] = readNetCDF(plumeFile);
+sourceRate = M / tRelease;
+concall = data.conc / sourceRate;
+
+if ndims(concall) == 4
+    conc = permute(concall(:,:,:,end), [2, 1, 3]);
+elseif ndims(concall) == 3
+    conc = permute(concall, [2, 1, 3]);
+else
+    error('Unexpected concentration-array dimensions.');
+end
+conc_data = conc(:,:,plotLayer);
+save('concentration.mat', 'conc_data');
+```
+
+Use the actual total released mass `M`, release duration `tRelease`, vertical layer and output time for the intended analysis; the illustrative parameter values above are not EPA or manuscript benchmark settings. For a concentration field already expressed in the required units, do not normalize it again. When `M` is in grams and the raw concentration is in g/m^3, normalization by a mass release rate in g/s produces a concentration in s/m^3.
+
+The example preserves the zero and NaN values in the selected field. The original plotting workflow may convert zero concentrations to NaN for display. For exact reproduction of a specific statistical analysis, retain the same preprocessing and zero/NaN treatment as in the MAT field originally supplied to the statistics driver. Do not use the logarithm of the concentration as input to the evaluation metrics.
+
+#### Running the statistical analysis
+
+With the required MATLAB files on the MATLAB search path, provide compatible data and run:
+
+```matlab
+[stats, Cp, Co] = run_plume_statistics( ...
+    'observations.txt', ...
+    'concentration.mat', ...
+    'conc_data', ...
+    [5 5 5], ...
+    8e-8);
+
+% Manuscript concentration evaluation metrics
+disp(stats(:, {'FAC2', 'FAC5', 'FAC10', 'MG', 'VG'}));
+```
+
+The default concentration variable is `conc_data`, the default grid spacing is `[5 5 5]`, and the default prediction threshold is `8e-8`. These are inherited from the original analysis driver; adjust them to suit other cases and concentration units.
+
+The original matching and filtering procedure is retained: observations with positive y coordinates and positive observed concentrations are selected, simulated concentrations are extracted using up to 2×2 neighboring grid cells with the original zero-value handling, and predictions above the specified threshold are retained for metric calculations. The FAC denominators are the retained paired sample count, not the total number of original measurement locations.
+
+The returned `stats` table contains one full-domain row. `Cp` and `Co` are the paired concentration vectors before prediction-threshold filtering. The five concentration evaluation metrics (FAC2, FAC5, FAC10, MG and VG) correspond to Table 6 of the accompanying manuscript. For Pearson correlation, use the `PCC` column; `R_legacy` is retained for compatibility with the original routine and is not used in the manuscript.
+
+The EPA functional test does not supply the restricted reference observations needed to reproduce Table 6. Exact manuscript-specific results require the original authorized simulation and measurement data and the same preprocessing, matching, and filtering parameters. The revised scripts should be verified against those data before claiming exact numerical reproducibility.
+
 ## 10. Cleaning generated files
 
 The `build/` directory and generated test-case outputs should not be included in the frozen source archive.
@@ -278,7 +408,7 @@ rm -f code/testCases/EPA_7x11array/QES-data/*.nc
 rm -f code/testCases/EPA_7x11array/QES-data/*.log
 ```
 
-The EPA input XML files, shapefile geometry, run script, and post-processing utilities should remain.
+The EPA input XML files, shapefile geometry, run script, and post-processing utilities should remain. Keep restricted inputs, observations, MAT files, derived data and verification outputs containing restricted information outside the public repository. Do not commit these files.
 
 ## 11. License
 
@@ -294,21 +424,22 @@ Original copyright and license notices retained in individual QES source files r
 
 ## 12. Code and data availability
 
-The exact source version associated with the manuscript should be deposited as a frozen release in a persistent public repository such as Zenodo.
+**Public software archive and development repository:**
 
-Final software DOI:
+- Original frozen release (v1.0.0): https://doi.org/10.5281/zenodo.22043607
+- Development repository: https://github.com/Liuqx1347/QES-GPU-GMD-release
 
-```text
-[TO BE ADDED AFTER ZENODO ARCHIVING]
-```
+The revised repository is intended to include the GPU-enabled source code, openly distributable test cases, functional verification utilities, MATLAB plume visualization scripts, and the concentration statistical analysis scripts described in Section 9.2. The original frozen v1.0.0 archive predates the newly added statistical analysis scripts. The revised code and scripts should be deposited in a new version-specific Zenodo record; the manuscript must cite the DOI of the exact archived version used for the revised submission.
 
-The DOI cited in the manuscript must refer to the exact frozen software release associated with the submitted model version.
+**Restricted site-specific inputs and reference data:**
 
-Detailed site-specific information associated with the nuclear facility cannot be made publicly available due to security restrictions. The public archive therefore provides the model source code, GPU implementation, and openly distributable QES test cases.
+Detailed site-specific information associated with the nuclear facility, including topography, building geometries, measurement locations, and original reference concentration data, cannot be made publicly available due to security and data-use restrictions. These data must not be committed to the public repository or deposited in a public archive. Any confidential review access must be authorized by the data owners and coordinated through the editorial office. The availability of such access should not be claimed before authorization and arrangements are confirmed.
+
+The public EPA 7×11 building-array case is a functional test and is not a substitute for the restricted manuscript benchmark. The visualization and statistical analysis scripts enable reuse of the post-processing methods with compatible data, but exact reproduction of the manuscript-specific numerical results requires authorized access to the corresponding original data and analysis settings.
 
 ## 13. Citation
 
-If this software release is used, please cite both the accompanying manuscript and the archived software release.
+If this software release is used, please cite both the accompanying manuscript and the archived software release corresponding to the version used.
 
 ### Manuscript
 
@@ -318,12 +449,9 @@ If this software release is used, please cite both the accompanying manuscript a
 
 ### Software archive
 
-```text
-GPU-Accelerated QES-Turb and QES-Plume in QES v2.0.2.
-Zenodo. [DOI TO BE ADDED]
-```
+Li, X., Liu, Q., Wang, Z., and Fang, S.: QES-GPU-GMD-release v1.0.0, Zenodo [code], https://doi.org/10.5281/zenodo.22043607, 2026.
 
-Complete the final author list and DOI after creation of the frozen Zenodo record.
+For the revised software release, update this citation and the manuscript's Code and data availability section using the new version-specific Zenodo DOI after deposition.
 
 ## 14. Contact
 
@@ -333,16 +461,19 @@ For questions related to the GPU developments and the archived release, please c
 
 ## Final archive checklist
 
-Before uploading the frozen release:
+Before uploading the revised frozen release:
 
 1. Confirm that the source contains no machine-specific hard-coded absolute paths.
 2. Confirm that `README.md`, `BUILD_ENVIRONMENT.txt`, `LICENSE`, and `MODIFIED_FILES.txt` are present.
 3. Confirm that a clean out-of-source CUDA-enabled build succeeds.
 4. Confirm that the EPA QES-Turb test reports execution of the GPU wall-below path.
 5. Confirm that the EPA Plume smoke test reports execution of the GPU particle path.
-6. Remove generated `build/` files before archiving.
-7. Remove generated NetCDF outputs and log files from `code/testCases/EPA_7x11array/QES-data/`.
-8. Confirm that no site-specific nuclear-facility input, output, coordinate, path, or metadata files are present.
-9. Check the final archive size and file list.
-10. Create the frozen Zenodo record.
-11. Insert the final Zenodo DOI into this README and into the manuscript's Code and data availability section.
+6. Verify that the timing and analysis scripts supporting the reported results are included, including the QES-Turb CPU-GPU numerical consistency analysis and QES-Plume concentration statistics.
+7. Verify that the MATLAB visualization and statistical analysis scripts execute with compatible input data, and compare the manuscript metrics with the original authorized data.
+8. Remove generated `build/` files before archiving.
+9. Remove generated NetCDF outputs and log files from `code/testCases/EPA_7x11array/QES-data/`.
+10. Confirm that no restricted site-specific inputs, outputs, coordinates, paths, observations, or metadata are present in the archive.
+11. Confirm authorized confidential review access arrangements with the data owners and editorial office, or report any unresolved restriction to the editor.
+12. Check the final archive size and file list.
+13. Create a revised frozen Zenodo record for the updated software and scripts.
+14. Insert the new version-specific Zenodo DOI into this README and the manuscript's Code and data availability and citation sections.

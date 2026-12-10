@@ -1,3 +1,5 @@
+#include <cstdlib>
+#include <cerrno>
 #include "AdvectParticleGPU_demo.hpp"
 
 #include <cuda_runtime.h>
@@ -2226,7 +2228,31 @@ static void ensureParticleCache(int n) {
     int countNew = newCap - oldCap;
     int blocks = (countNew + threads - 1) / threads;
 
-    init_rng_states_range_kernel<<<blocks, threads>>>(gPart.dStates, oldCap, newCap, 1234ULL);
+    static const unsigned long long randomSeed = []() {
+      const char* envSeed = std::getenv("QES_RANDOM_SEED");
+
+      unsigned long long seed = 1234ULL;
+
+      if (envSeed != nullptr) {
+        char* end = nullptr;
+        errno = 0;
+
+        seed = std::strtoull(envSeed, &end, 10);
+
+        if (*envSeed < '0' || *envSeed > '9' ||
+            errno != 0 || end == envSeed || *end != '\0') {
+          throw std::runtime_error("Invalid QES_RANDOM_SEED");
+        }
+      }
+
+      std::cout << "[GPU RNG] Random seed = "
+                << seed << std::endl;
+
+      return seed;
+    }();
+
+    init_rng_states_range_kernel<<<blocks, threads>>>(
+        gPart.dStates, oldCap, newCap, randomSeed);
     cudaCheck(cudaGetLastError(), "init rng range kernel");
 	cudaCheck(cudaDeviceSynchronize(), "init rng range sync");
   }
