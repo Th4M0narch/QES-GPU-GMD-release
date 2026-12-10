@@ -18,7 +18,7 @@ authors:
   - given-names: "Sheng"
     family-names: "Fang"
 
-repository-code: "https://github.com/Liuqx1347/QES-GPU-GMD-release"
+repository-code: "https://github.com/Th4M0narch/QES-GPU-GMD-release"
 
 abstract: "GPU-accelerated QES source code and openly distributable test cases accompanying the Geoscientific Model Development manuscript. The repository includes GPU implementations for the computationally intensive turbulence local-mixing and Lagrangian particle-transport calculations, together with public test cases and post-processing scripts."
 

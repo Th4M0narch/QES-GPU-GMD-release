@@ -427,7 +427,7 @@ Original copyright and license notices retained in individual QES source files r
 **Public software archive and development repository:**
 
 - Original frozen release (v1.0.0): https://doi.org/10.5281/zenodo.22043607
-- Development repository: https://github.com/Liuqx1347/QES-GPU-GMD-release
+- Development repository: https://github.com/Th4M0narch/QES-GPU-GMD-release
 
 The revised repository is intended to include the GPU-enabled source code, openly distributable test cases, functional verification utilities, MATLAB plume visualization scripts, and the concentration statistical analysis scripts described in Section 9.2. The original frozen v1.0.0 archive predates the newly added statistical analysis scripts. The revised code and scripts should be deposited in a new version-specific Zenodo record; the manuscript must cite the DOI of the exact archived version used for the revised submission.
 
