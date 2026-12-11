@@ -1,4 +1,4 @@
-# GPU-Accelerated QES-Turb and QES-Plume in QES v2.1.0
+# GPU-QES-GMD v1.0.1：GPU-Accelerated QES-Turb and QES-Plume in QES v2.1.0
 
 This repository contains the GPU-enabled QES source code, openly distributable model test cases, and post-processing utilities associated with the manuscript:
 
